@@ -1,0 +1,1349 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Viper Pit</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700;900&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+:root {
+  --pit-black: #0a0a0c;
+  --pit-deep: #0e0b14;
+  --pit-surface: #13101a;
+  --pit-card: #19152280;
+  --wisteria: #9b72cf;
+  --wisteria-dim: #6b4a8f;
+  --wisteria-glow: #c9a0f060;
+  --viper-eye: #c8d84a;
+  --viper-eye-dim: #8a9632;
+  --venom-red: #c43c3c;
+  --venom-glow: #c43c3c40;
+  --hush-teal: #4abfb5;
+  --hush-glow: #4abfb540;
+  --bone: #d4cfc6;
+  --bone-dim: #8a857e;
+  --fang: #f0ece4;
+}
+
+html { scroll-behavior: smooth; }
+
+body {
+  background: var(--pit-black);
+  color: var(--bone);
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: 18px;
+  line-height: 1.7;
+  overflow-x: hidden;
+}
+
+/* ── AMBIENT BACKGROUND ── */
+.ambient-bg {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 600px 400px at 20% 30%, #9b72cf08 0%, transparent 70%),
+    radial-gradient(ellipse 500px 500px at 80% 70%, #c43c3c06 0%, transparent 70%),
+    radial-gradient(ellipse 400px 300px at 50% 50%, #4abfb504 0%, transparent 70%);
+}
+
+/* ── NAVIGATION ── */
+nav {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 100;
+  background: #0a0a0ce0;
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid #9b72cf18;
+  transition: transform 0.4s ease;
+}
+
+nav.hidden { transform: translateY(-100%); }
+
+nav ul {
+  display: flex;
+  justify-content: center;
+  gap: 2rem;
+  list-style: none;
+  padding: 0.8rem 1rem;
+  flex-wrap: wrap;
+}
+
+nav a {
+  color: var(--bone-dim);
+  text-decoration: none;
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 0.7rem;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  transition: color 0.3s ease;
+  position: relative;
+}
+
+nav a::after {
+  content: '';
+  position: absolute;
+  bottom: -4px;
+  left: 0;
+  width: 0;
+  height: 1px;
+  background: var(--wisteria);
+  transition: width 0.3s ease;
+}
+
+nav a:hover { color: var(--wisteria); }
+nav a:hover::after { width: 100%; }
+nav a.active { color: var(--wisteria); }
+nav a.active::after { width: 100%; }
+
+/* ── HERO ── */
+.hero {
+  position: relative;
+  z-index: 1;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 2rem;
+}
+
+.hero-sigil {
+  width: 120px;
+  height: 120px;
+  margin-bottom: 2rem;
+  opacity: 0;
+  animation: fadeSlideUp 1.2s ease 0.3s forwards;
+}
+
+.hero-sigil svg {
+  width: 100%;
+  height: 100%;
+  filter: drop-shadow(0 0 20px var(--wisteria-glow));
+}
+
+.hero h1 {
+  font-family: 'Cinzel', serif;
+  font-weight: 900;
+  font-size: clamp(2.5rem, 7vw, 5rem);
+  color: var(--fang);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  opacity: 0;
+  animation: fadeSlideUp 1.2s ease 0.6s forwards;
+  text-shadow: 0 0 60px var(--wisteria-glow);
+}
+
+.hero-subtitle {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 0.75rem;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: var(--wisteria-dim);
+  margin-top: 1rem;
+  opacity: 0;
+  animation: fadeSlideUp 1s ease 1s forwards;
+}
+
+.hero-tagline {
+  font-style: italic;
+  font-size: 1.2rem;
+  color: var(--bone-dim);
+  margin-top: 2rem;
+  max-width: 500px;
+  opacity: 0;
+  animation: fadeSlideUp 1s ease 1.3s forwards;
+}
+
+.hero-scroll-hint {
+  position: absolute;
+  bottom: 2rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  opacity: 0;
+  animation: fadeSlideUp 1s ease 2s forwards;
+}
+
+.hero-scroll-hint span {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 0.6rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--bone-dim);
+}
+
+.scroll-line {
+  width: 1px;
+  height: 40px;
+  background: linear-gradient(to bottom, var(--wisteria-dim), transparent);
+  animation: scrollPulse 2s ease infinite;
+}
+
+@keyframes scrollPulse {
+  0%, 100% { opacity: 0.3; transform: scaleY(0.6); }
+  50% { opacity: 1; transform: scaleY(1); }
+}
+
+@keyframes fadeSlideUp {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* ── SECTIONS ── */
+section {
+  position: relative;
+  z-index: 1;
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 5rem 2rem;
+}
+
+.section-header {
+  text-align: center;
+  margin-bottom: 3rem;
+}
+
+.section-label {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 0.65rem;
+  letter-spacing: 0.35em;
+  text-transform: uppercase;
+  color: var(--wisteria-dim);
+  display: block;
+  margin-bottom: 0.5rem;
+}
+
+.section-title {
+  font-family: 'Cinzel', serif;
+  font-weight: 700;
+  font-size: clamp(1.5rem, 4vw, 2.2rem);
+  color: var(--fang);
+  letter-spacing: 0.08em;
+}
+
+.section-rule {
+  width: 60px;
+  height: 1px;
+  background: linear-gradient(to right, transparent, var(--wisteria), transparent);
+  margin: 1.2rem auto 0;
+}
+
+/* ── DIVIDER ── */
+.divider {
+  text-align: center;
+  padding: 2rem 0;
+  color: var(--wisteria-dim);
+  font-size: 1.2rem;
+  letter-spacing: 0.5em;
+  opacity: 0.4;
+}
+
+/* ── OVERVIEW ── */
+.overview-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.5rem;
+  margin-bottom: 2.5rem;
+}
+
+.overview-item {
+  background: var(--pit-surface);
+  border: 1px solid #9b72cf12;
+  border-radius: 2px;
+  padding: 1.5rem;
+  transition: border-color 0.3s ease, background 0.3s ease;
+}
+
+.overview-item:hover {
+  border-color: #9b72cf30;
+  background: #19152a;
+}
+
+.overview-item .label {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 0.6rem;
+  letter-spacing: 0.25em;
+  text-transform: uppercase;
+  color: var(--wisteria-dim);
+  margin-bottom: 0.4rem;
+}
+
+.overview-item .value {
+  font-family: 'Cinzel', serif;
+  font-size: 1.1rem;
+  color: var(--fang);
+  font-weight: 600;
+}
+
+.overview-item .alias {
+  font-style: italic;
+  color: var(--wisteria);
+  font-size: 0.95rem;
+  margin-top: 0.2rem;
+}
+
+.overview-desc {
+  font-size: 1.05rem;
+  color: var(--bone);
+  line-height: 1.8;
+  text-align: center;
+  max-width: 700px;
+  margin: 0 auto;
+}
+
+.activities-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  justify-content: center;
+  margin-top: 2rem;
+}
+
+.activity-tag {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 0.65rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--viper-eye-dim);
+  border: 1px solid #c8d84a20;
+  padding: 0.4rem 0.9rem;
+  border-radius: 1px;
+  transition: all 0.3s ease;
+}
+
+.activity-tag:hover {
+  color: var(--viper-eye);
+  border-color: #c8d84a50;
+  background: #c8d84a08;
+}
+
+/* ── RULES ── */
+.rules-container {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
+.rule-item {
+  display: flex;
+  align-items: baseline;
+  gap: 1.2rem;
+  padding: 1.2rem 1.5rem;
+  border-bottom: 1px solid #9b72cf0a;
+  transition: background 0.3s ease;
+  cursor: default;
+}
+
+.rule-item:hover {
+  background: #9b72cf08;
+}
+
+.rule-num {
+  font-family: 'Cinzel', serif;
+  font-weight: 700;
+  font-size: 1.4rem;
+  color: var(--wisteria-dim);
+  min-width: 2rem;
+  text-align: right;
+  opacity: 0.5;
+  transition: opacity 0.3s ease, color 0.3s ease;
+}
+
+.rule-item:hover .rule-num {
+  opacity: 1;
+  color: var(--wisteria);
+}
+
+.rule-text {
+  font-size: 1.05rem;
+  color: var(--bone);
+}
+
+.rule-text em {
+  color: var(--fang);
+  font-style: normal;
+  font-weight: 500;
+}
+
+/* ── RANKINGS ── */
+.rankings-track {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
+.rankings-track::before {
+  content: '';
+  position: absolute;
+  left: 28px;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  background: linear-gradient(to bottom, var(--wisteria), var(--wisteria-dim), #9b72cf20);
+}
+
+.rank-item {
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+  padding: 1rem 0 1rem 0;
+  position: relative;
+  cursor: pointer;
+}
+
+.rank-marker {
+  width: 56px;
+  min-width: 56px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  z-index: 2;
+}
+
+.rank-dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  border: 2px solid var(--wisteria-dim);
+  background: var(--pit-black);
+  transition: all 0.3s ease;
+}
+
+.rank-item:hover .rank-dot,
+.rank-item.expanded .rank-dot {
+  background: var(--wisteria);
+  border-color: var(--wisteria);
+  box-shadow: 0 0 12px var(--wisteria-glow);
+}
+
+.rank-item.tier-leader .rank-dot {
+  width: 16px;
+  height: 16px;
+  border-color: var(--viper-eye);
+  background: var(--pit-black);
+}
+
+.rank-item.tier-leader:hover .rank-dot,
+.rank-item.tier-leader.expanded .rank-dot {
+  background: var(--viper-eye);
+  border-color: var(--viper-eye);
+  box-shadow: 0 0 16px #c8d84a40;
+}
+
+.rank-content {
+  flex: 1;
+  padding: 0.8rem 1.2rem;
+  background: var(--pit-surface);
+  border: 1px solid #9b72cf0a;
+  border-radius: 2px;
+  transition: all 0.3s ease;
+}
+
+.rank-item:hover .rank-content,
+.rank-item.expanded .rank-content {
+  border-color: #9b72cf25;
+  background: #16122080;
+}
+
+.rank-header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.rank-name {
+  font-family: 'Cinzel', serif;
+  font-weight: 600;
+  font-size: 1.1rem;
+  color: var(--fang);
+}
+
+.rank-role {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 0.6rem;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--bone-dim);
+}
+
+.rank-desc {
+  max-height: 0;
+  overflow: hidden;
+  transition: max-height 0.4s ease, margin 0.3s ease;
+  color: var(--bone-dim);
+  font-size: 0.95rem;
+  line-height: 1.6;
+}
+
+.rank-item.expanded .rank-desc {
+  max-height: 200px;
+  margin-top: 0.6rem;
+}
+
+/* ── DRUG CARDS ── */
+.drugs-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2rem;
+}
+
+.drug-card {
+  background: var(--pit-surface);
+  border: 1px solid transparent;
+  border-radius: 2px;
+  overflow: hidden;
+  transition: border-color 0.4s ease, transform 0.3s ease;
+  cursor: pointer;
+}
+
+.drug-card:hover {
+  transform: translateY(-2px);
+}
+
+.drug-card.venom { border-color: #c43c3c18; }
+.drug-card.venom:hover { border-color: #c43c3c40; }
+.drug-card.hush { border-color: #4abfb518; }
+.drug-card.hush:hover { border-color: #4abfb540; }
+
+.drug-header {
+  padding: 2rem 1.5rem;
+  text-align: center;
+  position: relative;
+  overflow: hidden;
+}
+
+.drug-card.venom .drug-header {
+  background: linear-gradient(160deg, #c43c3c10 0%, transparent 60%);
+}
+
+.drug-card.hush .drug-header {
+  background: linear-gradient(160deg, #4abfb510 0%, transparent 60%);
+}
+
+.drug-crystal {
+  width: 40px;
+  height: 56px;
+  margin: 0 auto 1rem;
+  position: relative;
+}
+
+.drug-crystal svg { width: 100%; height: 100%; }
+
+.drug-name {
+  font-family: 'Cinzel', serif;
+  font-weight: 900;
+  font-size: 1.6rem;
+  letter-spacing: 0.1em;
+}
+
+.drug-card.venom .drug-name { color: var(--venom-red); }
+.drug-card.hush .drug-name { color: var(--hush-teal); }
+
+.drug-form {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 0.6rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  margin-top: 0.5rem;
+  color: var(--bone-dim);
+}
+
+.drug-body {
+  padding: 0 1.5rem 1.5rem;
+}
+
+.drug-section-label {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 0.55rem;
+  letter-spacing: 0.25em;
+  text-transform: uppercase;
+  margin: 1.2rem 0 0.6rem;
+}
+
+.drug-card.venom .drug-section-label { color: var(--venom-red); }
+.drug-card.hush .drug-section-label { color: var(--hush-teal); }
+
+.drug-desc {
+  font-size: 0.95rem;
+  color: var(--bone);
+  line-height: 1.7;
+}
+
+.effect-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+
+.effect-list li {
+  font-size: 0.9rem;
+  color: var(--bone);
+  padding-left: 1rem;
+  position: relative;
+}
+
+.effect-list li::before {
+  content: '›';
+  position: absolute;
+  left: 0;
+  font-weight: 700;
+}
+
+.drug-card.venom .effect-list li::before { color: var(--venom-red); }
+.drug-card.hush .effect-list li::before { color: var(--hush-teal); }
+
+.drug-duration {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 0.7rem;
+  letter-spacing: 0.15em;
+  text-align: center;
+  padding: 0.8rem;
+  margin-top: 1.2rem;
+  border-top: 1px solid #ffffff08;
+}
+
+.drug-card.venom .drug-duration { color: var(--venom-red); }
+.drug-card.hush .drug-duration { color: var(--hush-teal); }
+
+.drug-expand {
+  max-height: 0;
+  overflow: hidden;
+  transition: max-height 0.5s ease;
+}
+
+.drug-card.expanded .drug-expand {
+  max-height: 800px;
+}
+
+.drug-toggle {
+  display: block;
+  width: 100%;
+  background: none;
+  border: none;
+  border-top: 1px solid #ffffff06;
+  padding: 0.7rem;
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 0.6rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.drug-card.venom .drug-toggle { color: var(--venom-red); }
+.drug-card.hush .drug-toggle { color: var(--hush-teal); }
+.drug-toggle:hover { background: #ffffff04; }
+
+.drug-card.expanded .drug-toggle-text::after { content: ' ▴'; }
+.drug-card:not(.expanded) .drug-toggle-text::after { content: ' ▾'; }
+
+/* ── LORE ── */
+.lore-section {
+  margin-bottom: 0;
+}
+
+.lore-block {
+  border-bottom: 1px solid #9b72cf0a;
+}
+
+.lore-trigger {
+  width: 100%;
+  background: none;
+  border: none;
+  padding: 1.2rem 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  cursor: pointer;
+  text-align: left;
+}
+
+.lore-trigger-title {
+  font-family: 'Cinzel', serif;
+  font-weight: 600;
+  font-size: 1.1rem;
+  color: var(--fang);
+  transition: color 0.3s ease;
+}
+
+.lore-trigger:hover .lore-trigger-title {
+  color: var(--wisteria);
+}
+
+.lore-trigger-icon {
+  font-size: 0.8rem;
+  color: var(--wisteria-dim);
+  transition: transform 0.3s ease;
+}
+
+.lore-block.open .lore-trigger-icon {
+  transform: rotate(180deg);
+}
+
+.lore-content {
+  max-height: 0;
+  overflow: hidden;
+  transition: max-height 0.6s ease;
+}
+
+.lore-block.open .lore-content {
+  max-height: 2000px;
+}
+
+.lore-text {
+  padding: 0 0 2rem 0;
+  font-size: 1.02rem;
+  color: var(--bone);
+  line-height: 1.85;
+}
+
+.lore-text p { margin-bottom: 1rem; }
+
+.lore-text .dramatic {
+  display: block;
+  text-align: center;
+  font-family: 'Cinzel', serif;
+  font-weight: 600;
+  color: var(--fang);
+  margin: 1.5rem 0;
+  font-size: 1.1rem;
+}
+
+.lore-text .quiet {
+  color: var(--bone-dim);
+  font-style: italic;
+}
+
+.lore-text .accent {
+  color: var(--wisteria);
+}
+
+/* ── WHISPERS ── */
+.whispers-container {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
+.whisper {
+  padding: 1.2rem 1.5rem;
+  font-style: italic;
+  font-size: 1.05rem;
+  color: var(--bone-dim);
+  border-left: 2px solid #9b72cf12;
+  transition: all 0.4s ease;
+  cursor: default;
+  opacity: 0.6;
+}
+
+.whisper:hover {
+  opacity: 1;
+  color: var(--bone);
+  border-left-color: var(--wisteria-dim);
+  background: #9b72cf06;
+  padding-left: 2rem;
+}
+
+.whisper .mark {
+  color: var(--wisteria);
+  font-style: normal;
+}
+
+/* ── FOOTER ── */
+.pit-footer {
+  text-align: center;
+  padding: 4rem 2rem;
+  position: relative;
+  z-index: 1;
+}
+
+.footer-sigil {
+  width: 40px;
+  height: 40px;
+  margin: 0 auto 1rem;
+  opacity: 0.3;
+}
+
+.footer-sigil svg { width: 100%; height: 100%; }
+
+.footer-text {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 0.6rem;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: var(--bone-dim);
+  opacity: 0.4;
+}
+
+/* ── REVEAL ANIMATION ── */
+.reveal {
+  opacity: 0;
+  transform: translateY(16px);
+  transition: opacity 0.7s ease, transform 0.7s ease;
+}
+
+.reveal.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* ── RESPONSIVE ── */
+@media (max-width: 700px) {
+  .overview-grid { grid-template-columns: 1fr; }
+  .drugs-grid { grid-template-columns: 1fr; }
+  nav ul { gap: 1rem; padding: 0.6rem 0.8rem; }
+  nav a { font-size: 0.6rem; }
+  section { padding: 3rem 1.2rem; }
+  .rank-item { gap: 1rem; }
+  .rank-marker { width: 40px; min-width: 40px; }
+  .rankings-track::before { left: 20px; }
+}
+</style>
+</head>
+<body>
+
+<div class="ambient-bg"></div>
+
+<!-- NAV -->
+<nav id="mainNav">
+  <ul>
+    <li><a href="#overview">Overview</a></li>
+    <li><a href="#rules">Rules</a></li>
+    <li><a href="#rankings">Rankings</a></li>
+    <li><a href="#drugs">Contraband</a></li>
+    <li><a href="#lore">The Viper's Vice</a></li>
+    <li><a href="#whispers">Whispers</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section class="hero" id="top">
+  <div class="hero-sigil">
+    <svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <linearGradient id="viperGrad" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#9b72cf"/>
+          <stop offset="100%" stop-color="#c8d84a"/>
+        </linearGradient>
+      </defs>
+      <!-- Stylized viper eye -->
+      <ellipse cx="60" cy="60" rx="45" ry="28" fill="none" stroke="url(#viperGrad)" stroke-width="1.5" opacity="0.6"/>
+      <ellipse cx="60" cy="60" rx="30" ry="18" fill="none" stroke="#9b72cf" stroke-width="1" opacity="0.3"/>
+      <!-- Slit pupil -->
+      <ellipse cx="60" cy="60" rx="4" ry="20" fill="#c8d84a" opacity="0.8"/>
+      <ellipse cx="60" cy="60" rx="2" ry="14" fill="#0a0a0c"/>
+      <!-- Outer decorative ring -->
+      <circle cx="60" cy="60" r="52" fill="none" stroke="#9b72cf" stroke-width="0.5" opacity="0.2" stroke-dasharray="4 8"/>
+    </svg>
+  </div>
+  <h1>The Viper Pit</h1>
+  <div class="hero-subtitle">Mistral Criminal Syndicate</div>
+  <div class="hero-tagline">"The Kingdoms forgot us. The Viper Pit didn't."</div>
+  <div class="hero-scroll-hint">
+    <span>Descend</span>
+    <div class="scroll-line"></div>
+  </div>
+</section>
+
+<!-- OVERVIEW -->
+<section id="overview">
+  <div class="section-header reveal">
+    <span class="section-label">Intelligence Dossier</span>
+    <h2 class="section-title">Organization Profile</h2>
+    <div class="section-rule"></div>
+  </div>
+
+  <div class="overview-grid reveal">
+    <div class="overview-item">
+      <div class="label">Owner</div>
+      <div class="value">Wisteria Euphony</div>
+      <div class="alias">"The Viper"</div>
+    </div>
+    <div class="overview-item">
+      <div class="label">Co-Owner</div>
+      <div class="value">Aluran Nychta</div>
+      <div class="alias">"The Doctor"</div>
+    </div>
+    <div class="overview-item">
+      <div class="label">Notable Member</div>
+      <div class="value">Zadkiel Medea</div>
+      <div class="alias">"The Sheep"</div>
+    </div>
+    <div class="overview-item">
+      <div class="label">Kingdom of Origin</div>
+      <div class="value">Mistral</div>
+    </div>
+  </div>
+
+  <div class="overview-desc reveal">
+    A rapidly growing syndicate situated in Mistral, the Viper Pit specializes in the production of their major drugs "Venom" and "Hush", created after a long period of questionable experimentation carried out by the co-founder, Aluran. The organization existed for 30 years under different leaders as the Vermillion Pact before being overthrown and seized by Wisteria roughly a decade ago.
+  </div>
+
+  <div class="activities-list reveal">
+    <span class="activity-tag">Drug Distribution</span>
+    <span class="activity-tag">Information Brokerage</span>
+    <span class="activity-tag">Smuggling</span>
+    <span class="activity-tag">Blackmail</span>
+    <span class="activity-tag">Debt Collection</span>
+    <span class="activity-tag">Test Subject Acquisition</span>
+  </div>
+</section>
+
+<div class="divider">· · ·</div>
+
+<!-- RULES -->
+<section id="rules">
+  <div class="section-header reveal">
+    <span class="section-label">Code of Conduct</span>
+    <h2 class="section-title">Rules of the Viper Pit</h2>
+    <div class="section-rule"></div>
+  </div>
+
+  <div class="rules-container reveal">
+    <div class="rule-item"><span class="rule-num">I</span><span class="rule-text">Do not cross <em>the Viper</em>.</span></div>
+    <div class="rule-item"><span class="rule-num">II</span><span class="rule-text">Do not cross <em>the Doctor</em>.</span></div>
+    <div class="rule-item"><span class="rule-num">III</span><span class="rule-text">Do not steal from the Pit. Take the food from the Viper's maw and get bitten.</span></div>
+    <div class="rule-item"><span class="rule-num">IV</span><span class="rule-text">Resources are to be used, not squandered. <em>Do not be wasteful.</em></span></div>
+    <div class="rule-item"><span class="rule-num">V</span><span class="rule-text">Do not harm another member of the Viper Pit without authorization.</span></div>
+    <div class="rule-item"><span class="rule-num">VI</span><span class="rule-text">Loyalty is expected, <em>competence is rewarded</em>.</span></div>
+    <div class="rule-item"><span class="rule-num">VII</span><span class="rule-text"><em>Betrayal is final.</em></span></div>
+  </div>
+</section>
+
+<div class="divider">· · ·</div>
+
+<!-- RANKINGS -->
+<section id="rankings">
+  <div class="section-header reveal">
+    <span class="section-label">Hierarchy</span>
+    <h2 class="section-title">Rankings of the Viper Pit</h2>
+    <div class="section-rule"></div>
+  </div>
+
+  <div class="rankings-track reveal">
+    <div class="rank-item tier-leader" data-desc="Founder and absolute leader. Wisteria Euphony rules through fear and fascination, her presence alone enough to silence a room.">
+      <div class="rank-marker"><div class="rank-dot"></div></div>
+      <div class="rank-content">
+        <div class="rank-header">
+          <span class="rank-name">The Viper</span>
+          <span class="rank-role">Founder / Leader</span>
+        </div>
+        <div class="rank-desc"></div>
+      </div>
+    </div>
+    <div class="rank-item tier-leader" data-desc="Founder and co-leader. Aluran Nychta brings order, efficiency, and the fruits of his relentless experimentation. He builds what the Viper commands.">
+      <div class="rank-marker"><div class="rank-dot"></div></div>
+      <div class="rank-content">
+        <div class="rank-header">
+          <span class="rank-name">The Doctor</span>
+          <span class="rank-role">Founder / Leader</span>
+        </div>
+        <div class="rank-desc"></div>
+      </div>
+    </div>
+    <div class="rank-item" data-desc="Elite enforcers and problem-solvers. The Fangs are deployed when a situation demands precision, violence, or both.">
+      <div class="rank-marker"><div class="rank-dot"></div></div>
+      <div class="rank-content">
+        <div class="rank-header">
+          <span class="rank-name">Fangs</span>
+          <span class="rank-role">Elite Enforcers / Problem-Solvers</span>
+        </div>
+        <div class="rank-desc"></div>
+      </div>
+    </div>
+    <div class="rank-item" data-desc="Information brokers and infiltrators. The Scales move unseen, gathering intelligence on huntsmen, students, villains, and anyone of interest.">
+      <div class="rank-marker"><div class="rank-dot"></div></div>
+      <div class="rank-content">
+        <div class="rank-header">
+          <span class="rank-name">Scales</span>
+          <span class="rank-role">Information Brokers / Infiltrators</span>
+        </div>
+        <div class="rank-desc"></div>
+      </div>
+    </div>
+    <div class="rank-item" data-desc="Managers of operations. The Coils oversee the daily workings of the Pit, ensuring the machine runs smoothly and on schedule.">
+      <div class="rank-marker"><div class="rank-dot"></div></div>
+      <div class="rank-content">
+        <div class="rank-header">
+          <span class="rank-name">Coils</span>
+          <span class="rank-role">Operations Managers</span>
+        </div>
+        <div class="rank-desc"></div>
+      </div>
+    </div>
+    <div class="rank-item" data-desc="Smugglers handling sales and transport. Handlers move product and currency through the Pit's network of routes and contacts.">
+      <div class="rank-marker"><div class="rank-dot"></div></div>
+      <div class="rank-content">
+        <div class="rank-header">
+          <span class="rank-name">Handlers</span>
+          <span class="rank-role">Smugglers / Sales & Transport</span>
+        </div>
+        <div class="rank-desc"></div>
+      </div>
+    </div>
+    <div class="rank-item" data-desc="Rising members within the ranks. Shedskins have proven their worth and are shedding their old skin to become something more within the Pit.">
+      <div class="rank-marker"><div class="rank-dot"></div></div>
+      <div class="rank-content">
+        <div class="rank-header">
+          <span class="rank-name">Shedskins</span>
+          <span class="rank-role">Rising Members</span>
+        </div>
+        <div class="rank-desc"></div>
+      </div>
+    </div>
+    <div class="rank-item" data-desc="New recruits. Fresh blood entering the Pit, untested and unproven. Survival and obedience determine what comes next.">
+      <div class="rank-marker"><div class="rank-dot"></div></div>
+      <div class="rank-content">
+        <div class="rank-header">
+          <span class="rank-name">Hatchlings</span>
+          <span class="rank-role">New Recruits</span>
+        </div>
+        <div class="rank-desc"></div>
+      </div>
+    </div>
+    <div class="rank-item" data-desc="Those who have been bitten by the Viper and fallen under her control. There is no rank lower, and no escape.">
+      <div class="rank-marker"><div class="rank-dot"></div></div>
+      <div class="rank-content">
+        <div class="rank-header">
+          <span class="rank-name">The Bitten</span>
+          <span class="rank-role">Under the Viper's Control</span>
+        </div>
+        <div class="rank-desc"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider">· · ·</div>
+
+<!-- DRUGS -->
+<section id="drugs">
+  <div class="section-header reveal">
+    <span class="section-label">Contraband</span>
+    <h2 class="section-title">The Doctor's Creations</h2>
+    <div class="section-rule"></div>
+  </div>
+
+  <div class="drugs-grid reveal">
+    <!-- VENOM -->
+    <div class="drug-card venom">
+      <div class="drug-header">
+        <div class="drug-crystal">
+          <svg viewBox="0 0 40 56" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="venomGrad" x1="0" y1="0" x2="0.5" y2="1">
+                <stop offset="0%" stop-color="#e05555"/>
+                <stop offset="100%" stop-color="#8a2020"/>
+              </linearGradient>
+              <filter id="venomGlow">
+                <feGaussianBlur stdDeviation="3" result="blur"/>
+                <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+              </filter>
+            </defs>
+            <path d="M20 2 L36 20 L30 52 Q20 58 10 52 L4 20 Z" fill="url(#venomGrad)" filter="url(#venomGlow)" opacity="0.9"/>
+            <path d="M20 6 L32 20 L27 48 Q20 53 13 48 L8 20 Z" fill="none" stroke="#ff6b6b" stroke-width="0.5" opacity="0.4"/>
+          </svg>
+        </div>
+        <div class="drug-name">Venom</div>
+        <div class="drug-form">Red crystal drop &middot; Swallowed whole</div>
+      </div>
+      <div class="drug-body">
+        <div class="drug-section-label">Enhancement Effects</div>
+        <ul class="effect-list">
+          <li>Heightened reflexes</li>
+          <li>Increased strength</li>
+          <li>Reduced fatigue & pain</li>
+          <li>Sharpened senses</li>
+        </ul>
+
+        <div class="drug-expand">
+          <div class="drug-desc" style="margin-top:1rem;">
+            It essentially overclocks the body. People feel the world slow around them, as their senses sharpen and pain feels distant. A moment of clarity in the chaos of combat. The body strengthens, the user no longer tires for the duration, continuing battle beyond their normal capabilities.
+          </div>
+          <div class="drug-section-label">Side Effects</div>
+          <ul class="effect-list">
+            <li>Emotional instability</li>
+            <li>Hallucinations</li>
+            <li>Attraction of Grimm</li>
+            <li>Accelerated aura burn</li>
+            <li>Severe rebound crash</li>
+            <li>Exhaustion & pain</li>
+            <li>Fragmented memory</li>
+            <li>Shaking</li>
+          </ul>
+          <div class="drug-desc" style="margin-top:1rem;">
+            Despite the devastating rebound, Venom is sought after by the desperate and powerful. Sold only to the rich and elite at exorbitant prices, never released to the general public.
+          </div>
+        </div>
+      </div>
+      <div class="drug-duration">Duration: ~30 minutes</div>
+      <button class="drug-toggle" onclick="this.closest('.drug-card').classList.toggle('expanded')">
+        <span class="drug-toggle-text">Full Dossier</span>
+      </button>
+    </div>
+
+    <!-- HUSH -->
+    <div class="drug-card hush">
+      <div class="drug-header">
+        <div class="drug-crystal">
+          <svg viewBox="0 0 40 56" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="hushGrad" x1="0" y1="0" x2="0.5" y2="1">
+                <stop offset="0%" stop-color="#5eddd2"/>
+                <stop offset="100%" stop-color="#2a807a"/>
+              </linearGradient>
+              <filter id="hushGlow">
+                <feGaussianBlur stdDeviation="3" result="blur"/>
+                <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+              </filter>
+            </defs>
+            <path d="M20 2 L36 20 L30 52 Q20 58 10 52 L4 20 Z" fill="url(#hushGrad)" filter="url(#hushGlow)" opacity="0.9"/>
+            <path d="M20 6 L32 20 L27 48 Q20 53 13 48 L8 20 Z" fill="none" stroke="#80fff5" stroke-width="0.5" opacity="0.4"/>
+          </svg>
+        </div>
+        <div class="drug-name">Hush</div>
+        <div class="drug-form">Teal crystal drop &middot; Swallowed whole</div>
+      </div>
+      <div class="drug-body">
+        <div class="drug-section-label">Suppression Effects</div>
+        <ul class="effect-list">
+          <li>Dampened panic responses</li>
+          <li>Reduced Grimm attraction</li>
+          <li>Quelled PTSD & anxiety</li>
+          <li>Numbness to pain</li>
+        </ul>
+
+        <div class="drug-expand">
+          <div class="drug-desc" style="margin-top:1rem;">
+            Users describe their thoughts growing distant and muffled, sounds becoming softer around the edges, bringing a quiet calmness they haven't felt in a long while. Commonly found in the outskirts of cities and frontier towns where Grimm attacks are widespread and lands are unprotected.
+          </div>
+          <div class="drug-section-label">Side Effects</div>
+          <ul class="effect-list">
+            <li>Emotional numbness</li>
+            <li>Dependency & addiction</li>
+            <li>Loss of empathy</li>
+            <li>Apathy</li>
+            <li>Indifference to danger</li>
+          </ul>
+          <div class="drug-desc" style="margin-top:1rem;">
+            Widely debated for its ethics but undeniably effective. Frontier towns overrun by Grimm swear by Hush, defending its use adamantly. Sold in large quantities at reasonable prices, making it widespread and common.
+          </div>
+        </div>
+      </div>
+      <div class="drug-duration">Duration: ~8 hours</div>
+      <button class="drug-toggle" onclick="this.closest('.drug-card').classList.toggle('expanded')">
+        <span class="drug-toggle-text">Full Dossier</span>
+      </button>
+    </div>
+  </div>
+</section>
+
+<div class="divider">· · ·</div>
+
+<!-- LORE -->
+<section id="lore">
+  <div class="section-header reveal">
+    <span class="section-label">History</span>
+    <h2 class="section-title">The Viper's Vice</h2>
+    <div class="section-rule"></div>
+  </div>
+
+  <div class="lore-section reveal">
+    <div class="lore-block">
+      <button class="lore-trigger" onclick="this.parentElement.classList.toggle('open')">
+        <span class="lore-trigger-title">I. The Vermillion Pact</span>
+        <span class="lore-trigger-icon">▾</span>
+      </button>
+      <div class="lore-content">
+        <div class="lore-text">
+          <p>Before the Viper Pit, was the <span class="accent">Vermillion Pact</span>. A crime institution run by a select group of figures that named themselves the Vermillion Hand. Operating under the guise of binding pacts, contracts, and agreements, they loosely justified the atrocities committed through the means of trades and obligations.</p>
+          <p>The Pact preyed on the addicted, the needy and the desperate &mdash; those who were willing to sign their futures away for immediate profit or relief. In their systems, the signed pact was law. Those who could not or would not complete its terms were forcibly collected from their homes, funneled into the black market, in parts, or as whole.</p>
+          <p>Within years, the Pact grew within Mistral, becoming a structure of exploitation, a system of debt and ownership of people.</p>
+          <p class="dramatic">The downfall begins with a young woman from outside, and a young man from inside.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="lore-block">
+      <button class="lore-trigger" onclick="this.parentElement.classList.toggle('open')">
+        <span class="lore-trigger-title">II. Statistical Noise</span>
+        <span class="lore-trigger-icon">▾</span>
+      </button>
+      <div class="lore-content">
+        <div class="lore-text">
+          <p>When everyday, low-tier members within the Pact went missing, it was deemed insignificant. Disappearances within Mistral were far from uncommon, isolated enough not to warrant follow-up. Simply deemed statistical noise.</p>
+          <p class="dramatic">The statistical noise began to repeat.</p>
+          <p>A courier, dead two districts from his designated path. A collector, dead face down in a pond outside his home. An enforcer, a contract handler, their family members. Each body was found with <span class="accent">a single stalk of wisteria</span> tucked into their hands.</p>
+          <p>The attacks became precise, calculated, targeted. Groups of members in specific contract lines went missing in meticulous order. High level enforcers, overseers, handlers &mdash; members whose absence didn't just disrupt headcount, but uprooted entire systems within the institution.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="lore-block">
+      <button class="lore-trigger" onclick="this.parentElement.classList.toggle('open')">
+        <span class="lore-trigger-title">III. The Hunt</span>
+        <span class="lore-trigger-icon">▾</span>
+      </button>
+      <div class="lore-content">
+        <div class="lore-text">
+          <p>The lower ranks pushed back, refusing to be assigned to jobs alone, attempting to transfer branches, or abandoning post entirely, preferring exile over whatever was causing the madness.</p>
+          <p>Each body was found with strange abrasions, as if constricted. Whispers circulated of a frequent sighting &mdash; <span class="accent">a young, white-tailed faunus</span> at the site of each death.</p>
+          <p>The <span class="accent">lilac-haired boy</span> never interfered directly. He never fought, never lied. Rather, he rerouted, altered truths, omitted facts. He specialized in truth &mdash; he simply decided who deserved the entirety of it. Information never quite made it fully intact, always arriving a hint too late.</p>
+          <p class="quiet">He moved the pieces, and she hunted.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="lore-block">
+      <button class="lore-trigger" onclick="this.parentElement.classList.toggle('open')">
+        <span class="lore-trigger-title">IV. The Collapse</span>
+        <span class="lore-trigger-icon">▾</span>
+      </button>
+      <div class="lore-content">
+        <div class="lore-text">
+          <p>Internal audits intensified, communications became restricted, members were reassigned into tighter clusters &mdash; yet the deaths continued. Not faster, not flashier. Simply continued, at their usual pace, <span class="quiet">like she knew what she was doing.</span></p>
+          <p>A report would make it to one of the Hand's desks. Implications dire. This report would lead to a killing of one of the Hands by another. The killings did not stop. This led to the killing of the Hand who killed the other. When the killings yet again continued, the Hands would turn against each other.</p>
+          <p>The Hand began culling numbers from their own system. When a failed audit led to the deaths of many innocent members, trust in the system finally broke.</p>
+          <p class="dramatic">A riot broke out.</p>
+          <p>Among the rioting masses was <span class="accent">Wisteria</span>, the girl with the lavender hair, and <span class="accent">Aluran</span>, the boy with the lilac hair.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="lore-block">
+      <button class="lore-trigger" onclick="this.parentElement.classList.toggle('open')">
+        <span class="lore-trigger-title">V. The Bite</span>
+        <span class="lore-trigger-icon">▾</span>
+      </button>
+      <div class="lore-content">
+        <div class="lore-text">
+          <p>One, two &mdash; the Hands fell to the masses, no longer able to contain the creature they had created. When the last went deep into hiding, it was the lilac boy who stood up from the crowd, mapping the organization under prying eyes, pointing out hidden chambers, passageways behind walls, every crevice in the building.</p>
+          <p>His hand stopped the mass at the entryway, allowing only the lavender girl to enter. She slid slowly into the room, her iridescent scales shimmering in the light. The man cowered in the corner.</p>
+          <p>The little viper cooed at the cowering man &mdash; how weak he looked without his people, with all that power stripped away, all alone. From her yellow-green eyes dripped curiosity, fascination, <span class="quiet">a quiet delight</span>. Her tail coiled around his ankle, winding prey.</p>
+          <p>She'd sink her teeth into the man's neck, her aura bleeding into his body. He'd convulse with an agonized scream. Dropped from her grip. Face paled, veins bulging, eyes reddening.</p>
+          <p class="dramatic">"You may have him."</p>
+          <p>Her voice cut through the screams. No one moved. No one could know if permission meant safety from <span class="quiet">her</span>. She smiled at the crowd with a quiet fascination.</p>
+          <p class="dramatic">The Pact was broken.</p>
+          <p class="quiet">The process took 5 years. Mistral remembers the wisteria.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="lore-block">
+      <button class="lore-trigger" onclick="this.parentElement.classList.toggle('open')">
+        <span class="lore-trigger-title">VI. The New Regime</span>
+        <span class="lore-trigger-icon">▾</span>
+      </button>
+      <div class="lore-content">
+        <div class="lore-text">
+          <p>Under the new regime, the crime den shed its former identity. The <span class="accent">Viper Pit</span> rose from its ashes. The Doctor brought order into the fragmented organization, and the Viper brought the terror that kept everyone in line.</p>
+          <p>Resistance was met with blade and teeth. She'd display the bodies of the disloyal hung up high, a stalk of wisteria tucked neatly into their pockets. <span class="quiet">They were never dead.</span></p>
+          <p>The Doctor reorganized routes, built reward systems, established hierarchy. Paychecks arrived on time, missing shipments became a rarity, territorial disputes were a thing of the past. They stayed, because in this efficient system they would thrive, as long as they stayed loyal and out of the Viper's line of sight.</p>
+          <p>And when order was restored, and the task of overseeing well distributed among competent members &mdash; the Doctor no longer needed to rebuild. He was free to create.</p>
+          <p>He receded into the labs. He had ample subjects. The Vermillion Hand had many bodies &mdash; those who had sold their lives away &mdash; and the Viper Pit had inherited every last one of them.</p>
+          <p class="quiet">Some days there were screams. Some days there was silence. Some days silence followed screams.</p>
+          <p>His goal was simple. <span class="accent">Create people that do not break.</span> He sought a solution to fragility. With this goal in mind he'd create two new drugs, that would come to be named Venom and Hush.</p>
+          <p>With these two drugs, the Viper Pit would expand rapidly, their dark tendrils stretching beneath the surface of many major kingdoms and cities of Remnant, maintaining a relatively positive facade thanks to the widespread and effective nature of Hush at suppressing Grimm occurrences.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider">· · ·</div>
+
+<!-- WHISPERS -->
+<section id="whispers">
+  <div class="section-header reveal">
+    <span class="section-label">Collected Intelligence</span>
+    <h2 class="section-title">The Whispers</h2>
+    <div class="section-rule"></div>
+  </div>
+
+  <div class="whispers-container reveal">
+    <div class="whisper"><span class="mark">"</span>There hasn't been a Grimm attack since they started providing Hush.<span class="mark">"</span></div>
+    <div class="whisper"><span class="mark">"</span>The Viper coils where wisteria blooms.<span class="mark">"</span></div>
+    <div class="whisper"><span class="mark">"</span>It creates hollow, empty towns, where no one is quite fully present. It's eerie.<span class="mark">"</span></div>
+    <div class="whisper"><span class="mark">"</span>The downsides are real, but can we really deny that Hush works?<span class="mark">"</span></div>
+    <div class="whisper"><span class="mark">"</span>If you hear the hiss of scales, run. You can't hide.<span class="mark">"</span></div>
+    <div class="whisper"><span class="mark">"</span>The Kingdoms forgot us. The Viper Pit didn't.<span class="mark">"</span></div>
+    <div class="whisper"><span class="mark">"</span>The Vermillion Hand took your future. The Viper Pit takes everything else.<span class="mark">"</span></div>
+    <div class="whisper"><span class="mark">"</span>The Doctor knows your name. The Viper knows your fears.<span class="mark">"</span></div>
+    <div class="whisper"><span class="mark">"</span>The towns on Hush don't scream anymore.<span class="mark">"</span></div>
+    <div class="whisper"><span class="mark">"</span>The Doctor builds, the Viper prunes.<span class="mark">"</span></div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<div class="pit-footer">
+  <div class="footer-sigil">
+    <svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
+      <ellipse cx="60" cy="60" rx="45" ry="28" fill="none" stroke="#9b72cf" stroke-width="1" opacity="0.3"/>
+      <ellipse cx="60" cy="60" rx="4" ry="20" fill="#c8d84a" opacity="0.3"/>
+      <ellipse cx="60" cy="60" rx="2" ry="14" fill="#0a0a0c" opacity="0.5"/>
+    </svg>
+  </div>
+  <div class="footer-text">Mistral remembers the wisteria.</div>
+</div>
+
+<script>
+// ── Scroll reveal ──
+const reveals = document.querySelectorAll('.reveal');
+const revealObserver = new IntersectionObserver((entries) => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      e.target.classList.add('visible');
+      revealObserver.unobserve(e.target);
+    }
+  });
+}, { threshold: 0.15 });
+reveals.forEach(el => revealObserver.observe(el));
+
+// ── Nav hide/show on scroll ──
+let lastScroll = 0;
+const nav = document.getElementById('mainNav');
+window.addEventListener('scroll', () => {
+  const curr = window.scrollY;
+  nav.classList.toggle('hidden', curr > lastScroll && curr > 100);
+  lastScroll = curr;
+
+  // Active nav link
+  const sections = document.querySelectorAll('section[id]');
+  let currentId = '';
+  sections.forEach(s => {
+    if (s.offsetTop - 120 <= curr) currentId = s.id;
+  });
+  document.querySelectorAll('nav a').forEach(a => {
+    a.classList.toggle('active', a.getAttribute('href') === '#' + currentId);
+  });
+}, { passive: true });
+
+// ── Rankings expand ──
+document.querySelectorAll('.rank-item').forEach(item => {
+  item.addEventListener('click', () => {
+    const wasExpanded = item.classList.contains('expanded');
+    document.querySelectorAll('.rank-item.expanded').forEach(i => {
+      i.classList.remove('expanded');
+      i.querySelector('.rank-desc').textContent = '';
+    });
+    if (!wasExpanded) {
+      item.classList.add('expanded');
+      item.querySelector('.rank-desc').textContent = item.dataset.desc;
+    }
+  });
+});
+</script>
+</body>
+</html>
